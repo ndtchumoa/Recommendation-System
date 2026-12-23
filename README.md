@@ -1,6 +1,6 @@
 # Recommendation System
 
-**Gợi ý sản phẩm bằng lọc cộng tác dựa trên sản phẩm (Item-based Collaborative Filtering)**
+**Xây dựng hệ thống gợi ý sản phẩm bằng phương pháp lọc cộng tác (Item-based Collaborative Filtering)**
 
 [Kết quả thực nghiệm](evaluation/README.md) · [Cách chạy ứng dụng](services/README.md) · [Dữ liệu](dataset/README.md) · [Báo cáo đồ án](report/main.pdf)
 
