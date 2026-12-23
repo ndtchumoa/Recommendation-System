@@ -2,11 +2,11 @@
 
 **Xây dựng hệ thống gợi ý sản phẩm bằng phương pháp lọc cộng tác (Item-based Collaborative Filtering)**
 
-[Kết quả thực nghiệm](evaluation/README.md) · [Cách chạy ứng dụng](services/README.md) · [Dữ liệu](dataset/README.md) · [Báo cáo đồ án](report/main.pdf)
+[Kết quả](#kết-quả-trên-tập-kiểm-tra) · [Chạy trên máy](#chạy-lại-thực-nghiệm) · [Phương pháp](evaluation/README.md) · [Cách chạy ứng dụng](services/README.md) · [Dữ liệu](dataset/README.md) · [Báo cáo đồ án](report/main.pdf)
 
-Khi một người đã xem hoặc mua vài sản phẩm, liệu lịch sử đó có giúp gợi ý chính xác hơn việc xếp sản phẩm theo độ phổ biến trên toàn hệ thống?
+Hệ thống dùng độ tương đồng cosine để gợi ý sản phẩm từ lịch sử xem, thêm vào giỏ, mua và đánh giá. Bộ dữ liệu mô phỏng gồm **100.014 dòng tương tác** với **500 sản phẩm**.
 
-Trên dữ liệu mô phỏng của dự án, hai cách cho kết quả gần nhau. Với 10 gợi ý cho mỗi người, Item-based CF tìm lại được **2,28%** số sản phẩm đã mua trong tập kiểm tra, tính trung bình trên **7.549 người dùng**. Cách xếp theo tổng điểm tương tác đạt **2,27%** và có điểm NDCG cao hơn.
+Trên **7.549 người dùng** đủ điều kiện đánh giá, Item-based CF đạt **Recall@10 là 2,28%**, gần bằng mức **2,27%** khi xếp sản phẩm theo độ phổ biến. Cách xếp theo độ phổ biến đạt NDCG@10 cao hơn.
 
 ![So sánh NDCG của ba phương pháp trên tập kiểm tra](evaluation/ranking.svg)
 
@@ -42,7 +42,7 @@ python -B evaluation/test_evaluate.py
 
 Lệnh đầu ghi kết quả vào [results.json](evaluation/results.json). Lệnh thứ hai vẽ lại biểu đồ ở trên. Lệnh cuối kiểm tra cách chia dữ liệu, tính điểm và xếp hạng.
 
-## Mã nguồn
+## Tài liệu và mã nguồn
 
 | Thư mục | Nội dung |
 | --- | --- |
