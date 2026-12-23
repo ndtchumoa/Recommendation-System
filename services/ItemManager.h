@@ -2,8 +2,8 @@
 #define ITEM_MANAGER_H
 
 #include <string>
-#include "../2_data/MyDataStructures.h"
-#include "../1_models/Item.h"
+#include "../data/MyDataStructures.h"
+#include "../models/Item.h"
 
 class ItemManager {
 private:

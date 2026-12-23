@@ -2,9 +2,9 @@
 #define INTERACTION_MANAGER_H
 
 #include <string>
-#include "../2_data/MyDataStructures.h"
-#include "../1_models/Item.h"
-#include "../1_models/Interaction.h"
+#include "../data/MyDataStructures.h"
+#include "../models/Item.h"
+#include "../models/Interaction.h"
 struct CartItem {
     std::string item_id;
     std::string item_name;

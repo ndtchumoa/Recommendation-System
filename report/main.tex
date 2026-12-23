@@ -461,7 +461,7 @@ Hệ thống xác định hai tác nhân chính:
 Khi chương trình khởi động, hàm \texttt{main()} thực hiện tuần tự các bước sau:
 
 \begin{enumerate}
-    \item \textbf{Nạp dữ liệu (Load CSV):} \texttt{CSVLoader} đọc ba file \texttt{users.csv}, \texttt{items.csv}, \texttt{interactions.csv} từ thư mục \texttt{4\_dataset/}, chuyển đổi thành các đối tượng \texttt{MyVector<User>}, \texttt{MyVector<Item>}, \texttt{MyVector<Interaction>}.
+    \item \textbf{Nạp dữ liệu (Load CSV):} \texttt{CSVLoader} đọc ba file \texttt{users.csv}, \texttt{items.csv}, \texttt{interactions.csv} từ thư mục \texttt{dataset/}, chuyển đổi thành các đối tượng \texttt{MyVector<User>}, \texttt{MyVector<Item>}, \texttt{MyVector<Interaction>}.
     \item \textbf{Đồng bộ MySQL (DB Sync):} \texttt{DatabaseManager} kết nối đến MySQL Server, tự động tạo bảng nếu chưa tồn tại (\texttt{createTables()}), sau đó import toàn bộ sản phẩm qua \texttt{insertItem()}.
     \item \textbf{Xây dựng Rating Matrix:} \texttt{RatingMatrix::buildMatrix()} duyệt qua \texttt{MyVector<Interaction>} và tính điểm tổng hợp cho mỗi cặp (user, item) theo công thức:\newline
     $\text{Score} = \text{click} \times 1{,}0 + \text{add\_cart} \times 2{,}0 + \text{purchase} \times 5{,}0 + \text{rating} \times 3{,}0$
@@ -474,7 +474,7 @@ Khi chương trình khởi động, hàm \texttt{main()} thực hiện tuần t�
 
 \section{Thiết kế lớp (Class Design)}
 
-\subsection{Tầng Thực thể (1\_models)}
+\subsection{Tầng Thực thể (models)}
 
 Ba lớp thực thể đóng vai trò là nền tảng dữ liệu của toàn hệ thống. Tất cả các thành phần tầng trên đều phụ thuộc vào ba lớp này, trong khi chúng không phụ thuộc vào bất kỳ module nào khác - đây là nguyên lý phụ thuộc một chiều quan trọng trong kiến trúc phân tầng.
 
@@ -488,7 +488,7 @@ Ba lớp thực thể đóng vai trò là nền tảng dữ liệu của toàn h
         \texttt{Item} & \texttt{item\_id}, \texttt{name}, \texttt{category}, \texttt{badge}, \texttt{price}, \texttt{star}, \texttt{sold}, \texttt{image\_url} & \texttt{displayInfo()} in thông tin; getter/setter đầy đủ cho tất cả thuộc tính. \\ \hline
         \texttt{Interaction} & \texttt{user\_id}, \texttt{item\_id}, \texttt{click\_count}, \texttt{add\_cart\_count}, \texttt{purchase\_count}, \texttt{rating} & \texttt{computeScore()} tính điểm tổng hợp có trọng số - đây là hàm cốt lõi của tầng thực thể. \\ \hline
     \end{tabularx}
-    \caption{Thiết kế các lớp thực thể (1\_models)}
+    \caption{Thiết kế các lớp thực thể (models)}
     \label{tab:thiet_ke_entity}
 \end{table}
 
@@ -512,7 +512,7 @@ Ba lớp thực thể đóng vai trò là nền tảng dữ liệu của toàn h
 Công thức tổng hợp:\newline
 $\text{Score} = (\text{click} \times 1.0) + (\text{add\_cart} \times 2.0) + (\text{purchase} \times 5.0) + (\text{rating} \times 3.0)$
 
-\subsection{Tầng Hạ tầng (2\_data)}
+\subsection{Tầng Hạ tầng (data)}
 
 \begin{itemize}
     \item \textbf{CSVLoader:} Đọc/ghi ba file CSV với xử lý chuỗi an toàn qua \texttt{trim()} (loại bỏ khoảng trắng/CRLF) và \texttt{escapeField()} (escape dấu phẩy và ngoặc kép theo chuẩn RFC 4180). Mỗi phương thức \texttt{loadXxx()} bỏ qua dòng header, parse từng trường bằng \texttt{std::getline(ss, field, ',')}, và push đối tượng vào \texttt{MyVector} nội bộ.
@@ -520,7 +520,7 @@ $\text{Score} = (\text{click} \times 1.0) + (\text{add\_cart} \times 2.0) + (\te
     \item \textbf{MyDataStructures.h:} Định nghĩa \texttt{MyVector<T>}, \texttt{MyMap<K,V>}, \texttt{MyPair<K,V>} thay thế hoàn toàn STL. File header duy nhất này là nền tảng cho toàn bộ hệ thống.
 \end{itemize}
 
-\subsection{Tầng Thuật toán (3\_core)}
+\subsection{Tầng Thuật toán (core)}
 
 \begin{itemize}
     \item \textbf{RatingMatrix:} Lưu trữ ma trận thưa dưới dạng \texttt{MyMap<string, MyMap<string,double>>} (map lồng nhau: user\_id $\longrightarrow$ item\_id $\longrightarrow$ score). Phương thức của \texttt{buildMatrix()} duyệt qua \\ \texttt{MyVector<Interaction>}, gọi \texttt{computeScore()} cho từng bản ghi. Phương thức \texttt{normalizeMatrix()} thực hiện chuẩn hóa Mean-Centering, giúp giảm ảnh hưởng của xu hướng đánh giá cao/thấp cá nhân. Phương thức \texttt{itemTotalScore()} tổng hợp điểm tất cả người dùng cho một sản phẩm, phục vụ Cold Start.
@@ -528,7 +528,7 @@ $\text{Score} = (\text{click} \times 1.0) + (\text{add\_cart} \times 2.0) + (\te
     \item \textbf{Recommender:} Điều phối \texttt{forUser(user\_id, topN)} (gợi ý cá nhân hóa) và \texttt{coldStart(topN)} (gợi ý phổ thông cho người dùng mới). Hàm \texttt{printResult()} hiển thị kết quả ra console dạng bảng.
 \end{itemize}
 
-\subsection{Tầng Nghiệp vụ (6\_services)}
+\subsection{Tầng Nghiệp vụ (services)}
 
 \begin{itemize}
     \item \textbf{UserManager:} Quản lý \texttt{MyVector<User>} nội bộ và \texttt{MyMap<string,string> sessions} (user\_id $\to$ token). Phương thức \texttt{Register()} kiểm tra email trùng lặp trước khi tạo tài khoản mới với \texttt{user\_id} sinh tự động (tìm max số hiện tại và tăng lên 1). Phương thức \texttt{Login()} tìm kiếm email, xác thực mật khẩu, tạo token ngẫu nhiên dựa trên \texttt{time()} và \texttt{rand()}.
@@ -558,7 +558,7 @@ $\text{Score} = (\text{click} \times 1.0) + (\text{add\_cart} \times 2.0) + (\te
 
 \subsection{Thiết kế cơ sở dữ liệu CSV}
 
-Dữ liệu được lưu trong ba file CSV phẳng tại thư mục \texttt{4\_dataset/}:
+Dữ liệu được lưu trong ba file CSV phẳng tại thư mục \texttt{dataset/}:
 
 \begin{table}[H]
     \centering
@@ -635,7 +635,7 @@ Tất cả các endpoint đều được xử lý CORS đầy đủ thông qua \
 
 \section{Cấu trúc thư mục chương trình thực tế}
 
-Cây thư mục của hệ thống được tổ chức theo nguyên tắc phân chia module theo chức năng (modularization by feature), một cách tiếp cận phổ biến trong các dự án phần mềm quy mô vừa và lớn. Mỗi thư mục cấp một (từ \texttt{1\_models} đến \texttt{6\_services}) tương ứng với một tầng kiến trúc hoặc một nhóm chức năng cụ thể, giúp lập trình viên dễ dàng định vị mã nguồn cần sửa đổi mà không phải tìm kiếm qua hàng trăm tệp rải rác. Các thư mục được đánh số thứ tự (\texttt{1\_}, \texttt{2\_}, \texttt{3\_},..., \texttt{6\_}) thể hiện thứ tự phụ thuộc tăng dần - module \texttt{1\_models} không phụ thuộc vào module nào, trong khi module \texttt{6\_services} và \texttt{3\_core} phụ thuộc vào \texttt{1\_models} và \texttt{2\_data}.
+Mã nguồn được chia theo chức năng. Thư mục \texttt{models} định nghĩa các thực thể, \texttt{data} đảm nhiệm việc đọc và ghi dữ liệu. Hai thư mục \texttt{core} và \texttt{services} lần lượt chứa thuật toán gợi ý và các thao tác nghiệp vụ. Thư mục \texttt{evaluation} chứa thực nghiệm đánh giá độc lập trên dữ liệu CSV.
 
 \vspace{0.5cm}
 \dirtree{%
@@ -643,28 +643,28 @@ Cây thư mục của hệ thống được tổ chức theo nguyên tắc phân
 .2 main.cpp \DTcomment{Điểm vào chương trình (API Controller)}.
 .2 README.md \DTcomment{Tài liệu hướng dẫn}.
 .2 SETUP\_MYSQL\_CONNECTOR.md \DTcomment{Hướng dẫn cấu hình MySQL}.
-.2 1\_models/ \DTcomment{[Tầng Thực thể] Định nghĩa cấu trúc dữ liệu}.
+.2 models/ \DTcomment{[Tầng Thực thể] Định nghĩa cấu trúc dữ liệu}.
 .3 User.h / User.cpp \DTcomment{Lớp Người dùng}.
 .3 Item.h / Item.cpp \DTcomment{Lớp Sản phẩm}.
 .3 Interaction.h / Interaction.cpp \DTcomment{Lớp Tương tác}.
-.2 2\_data/ \DTcomment{[Tầng Hạ tầng] Quản lý dữ liệu}.
+.2 data/ \DTcomment{[Tầng Hạ tầng] Quản lý dữ liệu}.
 .3 MyDataStructures.h \DTcomment{Cấu trúc dữ liệu tự định nghĩa (MyVector, MyMap, MyPair)}.
 .3 CSVLoader.h / CSVLoader.cpp \DTcomment{Bộ nạp dữ liệu từ tệp CSV}.
 .3 DatabaseManager.h / .cpp \DTcomment{Quản lý kết nối MySQL}.
 .3 DataCreator.py \DTcomment{Script Python sinh dữ liệu mẫu}.
 .3 db\_config.example.h \DTcomment{Mẫu cấu hình kết nối cơ sở dữ liệu}.
-.2 3\_core/ \DTcomment{[Tầng Thuật toán] Engine gợi ý}.
+.2 core/ \DTcomment{[Tầng Thuật toán] Engine gợi ý}.
 .3 RatingMatrix.h / .cpp \DTcomment{Ma trận tương tác User-Item}.
 .3 SimilarityMatrix.h / .cpp \DTcomment{Ma trận độ tương đồng Cosine Item-Item}.
 .3 Recommender.h / Recommender.cpp \DTcomment{Bộ tổng hợp gợi ý (Item-based CF + Cold Start)}.
-.2 4\_dataset/ \DTcomment{Dữ liệu thô (CSV \& SQL)}.
+.2 dataset/ \DTcomment{Dữ liệu thô (CSV \& SQL)}.
 .3 users.csv \DTcomment{Dữ liệu người dùng}.
 .3 items.csv \DTcomment{Dữ liệu sản phẩm}.
 .3 interactions.csv \DTcomment{Dữ liệu tương tác}.
 .3 recommendationsystem\_users.sql.
 .3 recommendationsystem\_items.sql.
 .3 recommendationsystem\_interactions.sql.
-.2 6\_services/ \DTcomment{[Tầng Nghiệp vụ] Logic xử lý}.
+.2 services/ \DTcomment{[Tầng Nghiệp vụ] Logic xử lý}.
 .3 UserManager.h / .cpp \DTcomment{Quản lý người dùng (Auth)}.
 .3 ItemManager.h / .cpp \DTcomment{Quản lý sản phẩm (Search, Filter)}.
 .3 InteractionManager.h / .cpp \DTcomment{Quản lý tương tác (Cart, Order)}.
@@ -672,7 +672,7 @@ Cây thư mục của hệ thống được tổ chức theo nguyên tắc phân
 
 \section{Triển khai xây dựng các hàm chính}
 
-Trong khuôn khổ đồ án này, nhóm phát triển lựa chọn không sử dụng các thư viện chuẩn STL (Standard Template Library) của C++ nhằm mục đích học thuật, giúp người học hiểu sâu về cơ chế hoạt động bên trong của các cấu trúc dữ liệu phổ biến. Thay vào đó, hệ thống triển khai hai cấu trúc dữ liệu nền tảng: \texttt{MyVector} (mảng động) và \texttt{MyMap} (bảng băm), được định nghĩa trong tệp \texttt{2\_data/MyDataStructures.h}.
+Trong khuôn khổ đồ án này, nhóm phát triển lựa chọn không sử dụng các thư viện chuẩn STL (Standard Template Library) của C++ nhằm mục đích học thuật, giúp người học hiểu sâu về cơ chế hoạt động bên trong của các cấu trúc dữ liệu phổ biến. Thay vào đó, hệ thống triển khai hai cấu trúc dữ liệu nền tảng: \texttt{MyVector} (mảng động) và \texttt{MyMap} (bảng băm), được định nghĩa trong tệp \texttt{data/MyDataStructures.h}.
 
 \subsection{Cấu trúc cặp giá trị \texttt{MyPair} (Cài đặt thay thế \texttt{std::pair})}
 
@@ -888,7 +888,7 @@ for (int i = 0; i < result.size() - 1; ++i) {
 }
 \end{lstlisting}
 
-Bubble Sort được triển khai tại hai vị trí trong tệp \texttt{3\_core/Recommender.cpp}:
+Bubble Sort được triển khai tại hai vị trí trong tệp \texttt{core/Recommender.cpp}:
 \begin{enumerate}
     \item Hàm \texttt{forUser()} (dòng 62--71): Sắp xếp danh sách \texttt{RecommendResult} - \\ tức \texttt{MyVector<MyPair<std::string, double>>} - chứa các item được gợi ý cho người dùng đã có lịch sử tương tác.
     \item Hàm \texttt{coldStart()} (dòng 91--99): Sắp xếp danh sách các item cho người dùng mới (chưa có tương tác), dựa trên tổng điểm toàn cục của item.
@@ -1320,7 +1320,7 @@ Sau quá trình triển khai, nhóm đã hoàn thành các mục tiêu đề ra 
         \hline
         \textbf{Nhóm kỹ thuật} & \textbf{Nội dung cụ thể} \\ \hline
         \textbf{Quản lý bộ nhớ động} & \texttt{new[]}/\texttt{delete[]}, chiến lược nhân đôi sức chứa (doubling strategy) trong \texttt{MyVector::reserveMore()}, Deep Copy trong Copy Constructor/Copy Assignment của \texttt{MyVector} và \texttt{MyMap}. \\ \hline
-        \textbf{Lập trình hướng đối tượng} & Đóng gói (Encapsulation) qua getter/setter trong \texttt{User}/\texttt{Item}/\texttt{Interaction}; tách lớp theo nguyên lý Single Responsibility; phân tầng Model--Service (\texttt{1\_models} $\leftrightarrow$ \texttt{6\_services}). \\ \hline
+        \textbf{Lập trình hướng đối tượng} & Đóng gói (Encapsulation) qua getter/setter trong \texttt{User}/\texttt{Item}/\texttt{Interaction}; tách lớp theo nguyên lý Single Responsibility; phân tầng Model--Service (\texttt{models} $\leftrightarrow$ \texttt{services}). \\ \hline
         \textbf{Cấu trúc dữ liệu tự cài đặt} & Bảng băm với Separate Chaining (\texttt{MyMap}), mảng động khấu hao $O(1)$ (\texttt{MyVector}), cặp khóa-giá trị template (\texttt{MyPair}). \\ \hline
         \textbf{Giải thuật} & Bubble Sort $O(n^2)$ để xếp hạng Top-N gợi ý; tối ưu Cosine Similarity bằng kỹ thuật duyệt tập nhỏ hơn (\texttt{smallerMap}). \\ \hline
         \textbf{Lập trình hệ thống \& mạng} & HTTP server bất đồng bộ với Crow/ASIO, đa luồng (\texttt{std::thread} cho server song song với demo console), xử lý JSON (\texttt{crow::json::wvalue}), CORS middleware. \\ \hline
@@ -1424,12 +1424,12 @@ cd Recommendation-System
 \vspace{0.3cm}
 \dirtree{%
 .1 Recommendation-System/.
-.2 1\_models/ \DTcomment{Entity classes}.
-.2 2\_data/ \DTcomment{CSV Loader \& DatabaseManager}.
+.2 models/ \DTcomment{Entity classes}.
+.2 data/ \DTcomment{CSV Loader \& DatabaseManager}.
 .3 db\_config.example.h \DTcomment{Mẫu cấu hình DB}.
-.2 3\_core/ \DTcomment{Core algorithms}.
-.2 4\_dataset/ \DTcomment{CSV dữ liệu mẫu}.
-.2 6\_services/ \DTcomment{Service layer}.
+.2 core/ \DTcomment{Core algorithms}.
+.2 dataset/ \DTcomment{CSV dữ liệu mẫu}.
+.2 services/ \DTcomment{Service layer}.
 .2 include/ \DTcomment{CrowCpp + ASIO headers}.
 .2 third\_party/mysql/ \DTcomment{MySQL Connector/C headers + libs}.
 .3 include/.
@@ -1476,10 +1476,10 @@ FLUSH PRIVILEGES;
 Mỗi thành viên trong nhóm cần tạo file cấu hình DB \textbf{cá nhân} (không commit lên git):
 \begin{lstlisting}[language=bash, style=cppstyle, caption={Sao chép file cấu hình DB}]
 # PowerShell
-Copy-Item 2_data\db_config.example.h 2_data\db_config.h
+Copy-Item data\db_config.example.h data\db_config.h
 \end{lstlisting}
 
-Mở file \texttt{2\_data/db\_config.h} và sửa các thông số:
+Mở file \texttt{data/db\_config.h} và sửa các thông số:
 \begin{lstlisting}[caption={Nội dung db\_config.h cần chỉnh sửa}]
 static const std::string DB_HOST = "127.0.0.1";
 static const std::string DB_USER = "root";       // Ten dang nhap
@@ -1519,8 +1519,8 @@ Nếu thư mục này còn đầy đủ $\rightarrow$ \textbf{bỏ qua bước n
 \begin{lstlisting}[language=bash, style=cppstyle, caption={Lệnh build thủ công}]
 g++ -std=c++17 -O2 -Wall ^
   -Ithird_party/mysql/include ^
-  main.cpp 1_models/*.cpp 2_data/*.cpp 3_core/*.cpp ^
-  6_services/*.cpp ^
+  main.cpp models/*.cpp data/*.cpp core/*.cpp ^
+  services/*.cpp ^
   -Lthird_party/mysql/lib -llibmysql ^
   -lws2_32 -lwsock32 -lpthread ^
   -o recommendation.exe
@@ -1556,7 +1556,7 @@ Sau khi build thành công, chạy:
 recommendation.exe
 \end{lstlisting}
 
-Chương trình sẽ: (1) nạp dữ liệu từ \texttt{4\_dataset/*.csv}, (2) đồng bộ vào MySQL, (3) khởi tạo Recommender Engine, (4) chạy demo console, (5) khởi động API server tại \url{http://localhost:8080}. Nhấn \texttt{Ctrl+C} để tắt server.
+Chương trình sẽ: (1) nạp dữ liệu từ \texttt{dataset/*.csv}, (2) đồng bộ vào MySQL, (3) khởi tạo Recommender Engine, (4) chạy demo console, (5) khởi động API server tại \url{http://localhost:8080}. Nhấn \texttt{Ctrl+C} để tắt server.
 
 Kiểm tra API bằng trình duyệt hoặc \texttt{curl}:
 \begin{lstlisting}[language=bash, style=cppstyle, caption={Ví dụ gọi API}]
@@ -1608,11 +1608,11 @@ Phụ lục này trình bày mã nguồn hoàn chỉnh của năm thuật toán/
 
 \section*{B.1 Hàm \texttt{Interaction::computeScore()} - Tính điểm tương tác tổng hợp}
 
-\textit{File: \texttt{1\_models/Interaction.cpp}}
+\textit{File: \texttt{models/Interaction.cpp}}
 
 Đây là hàm nền tảng của toàn hệ thống. Thay vì chỉ dựa vào rating số sao, hàm kết hợp bốn tín hiệu hành vi với trọng số phản ánh mức độ cam kết thực sự: mua hàng (5.0) $>$ đánh giá (3.0) $>$ thêm giỏ (2.0) $>$ click (1.0).
 
-\begin{lstlisting}[caption={Hàm computeScore() - File 1\_models/Interaction.cpp}, label={lst:compute_score}]
+\begin{lstlisting}[caption={Hàm computeScore() - File models/Interaction.cpp}, label={lst:compute_score}]
 // Cac trong so hanh vi (hang so static)
 const double Interaction::WEIGHT_CLICK    = 1.0;
 const double Interaction::WEIGHT_ADD_CART = 2.0;
@@ -1633,11 +1633,11 @@ double Interaction::computeScore() const {
 
 \section*{B.2 Hàm \texttt{RatingMatrix::buildMatrix()} - Xây dựng ma trận User-Item}
 
-\textit{File: \texttt{3\_core/RatingMatrix.cpp}}
+\textit{File: \texttt{core/RatingMatrix.cpp}}
 
 Hàm duyệt qua toàn bộ \texttt{MyVector<Interaction>} và xây dựng ma trận thưa hai chiều \texttt{matrix[user\_id][item\_id] = score}. Sử dụng \texttt{MyMap} lồng nhau để chỉ lưu các ô có giá trị khác 0, tiết kiệm bộ nhớ đáng kể so với ma trận dày.
 
-\begin{lstlisting}[caption={Hàm buildMatrix() - File 3\_core/RatingMatrix.cpp}, label={lst:build_matrix}]
+\begin{lstlisting}[caption={Hàm buildMatrix() - File core/RatingMatrix.cpp}, label={lst:build_matrix}]
 void RatingMatrix::buildMatrix(
         const MyVector<Interaction>& interactions) {
     for (int i = 0; i < interactions.size(); ++i) {
@@ -1658,11 +1658,11 @@ Sau \texttt{buildMatrix()}, có thể gọi thêm \texttt{normalizeMatrix()} đ�
 
 \section*{B.3 Hàm \texttt{SimilarityMatrix::calculateCosine()} - Tính độ tương đồng Cosine tối ưu}
 
-\textit{File: \texttt{3\_core/SimilarityMatrix.cpp}}
+\textit{File: \texttt{core/SimilarityMatrix.cpp}}
 
 Hàm tính Cosine Similarity giữa hai vector sản phẩm. Kỹ thuật cốt lõi là \texttt{smallerMap}: chỉ duyệt qua vector có ít phần tử hơn và dùng tra cứu $O(1)$ của bảng băm để kiểm tra tập giao. Điều này giảm độ phức tạp từ $O(N_u)$ xuống $O(d)$ với $d$ là mật độ tương tác.
 
-\begin{lstlisting}[caption={Hàm calculateCosine() tối ưu - File 3\_core/SimilarityMatrix.cpp}, label={lst:calc_cosine}]
+\begin{lstlisting}[caption={Hàm calculateCosine() tối ưu - File core/SimilarityMatrix.cpp}, label={lst:calc_cosine}]
 double SimilarityMatrix::calculateCosine(
         const MyMap<std::string, double>& itemA_users,
         const MyMap<std::string, double>& itemB_users) const {
@@ -1713,11 +1713,11 @@ double SimilarityMatrix::calculateCosine(
 
 \section*{B.4 Hàm \texttt{Recommender::forUser()} - Gợi ý cá nhân hóa}
 
-\textit{File: \texttt{3\_core/Recommender.cpp}}
+\textit{File: \texttt{core/Recommender.cpp}}
 
 Hàm tổng hợp kết quả gợi ý cho một người dùng cụ thể. Logic cốt lõi: với mỗi item user đã tương tác, lấy danh sách hàng xóm từ SimilarityMatrix, tích lũy điểm dự đoán theo công thức weighted sum, rồi sắp xếp và cắt TopN.
 
-\begin{lstlisting}[caption={Hàm forUser() - File 3\_core/Recommender.cpp}, label={lst:for_user}]
+\begin{lstlisting}[caption={Hàm forUser() - File core/Recommender.cpp}, label={lst:for_user}]
 RecommendResult Recommender::forUser(
         const std::string& uid, int topN) const {
     // User moi chua co interaction -> Cold Start
@@ -1790,11 +1790,11 @@ RecommendResult Recommender::forUser(
 
 \section*{B.5 Hàm \texttt{Recommender::coldStart()} - Gợi ý người dùng mới}
 
-\textit{File: \texttt{3\_core/Recommender.cpp}}
+\textit{File: \texttt{core/Recommender.cpp}}
 
 Khi người dùng chưa có lịch sử tương tác, hàm này thay thế gợi ý cá nhân hóa bằng danh sách sản phẩm phổ biến nhất tính theo tổng điểm toàn hệ thống (\texttt{itemTotalScore}).
 
-\begin{lstlisting}[caption={Hàm coldStart() - File 3\_core/Recommender.cpp}, label={lst:cold_start}]
+\begin{lstlisting}[caption={Hàm coldStart() - File core/Recommender.cpp}, label={lst:cold_start}]
 RecommendResult Recommender::coldStart(int topN) const {
     MyVector<MyPair<std::string, double>> result;
     MyVector<std::string> allItems = rm_.items();

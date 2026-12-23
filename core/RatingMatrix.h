@@ -2,8 +2,8 @@
 #define RATING_MATRIX_H
 
 #include <string>
-#include "../2_data/MyDataStructures.h"
-#include "../1_models/Interaction.h"
+#include "../data/MyDataStructures.h"
+#include "../models/Interaction.h"
 
 class RatingMatrix {
 private:

@@ -1,5 +1,5 @@
 #include "RatingMatrix.h"
-#include "../1_models/Interaction.h"
+#include "../models/Interaction.h"
 #include <iostream>
 #include <iomanip>
 #include <cmath>

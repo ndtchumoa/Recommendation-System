@@ -102,14 +102,14 @@ third_party/mysql/
                 "-std=c++17", "-O2", "-Wall",
                 "-I${workspaceFolder}/third_party/mysql/include",
                 "${workspaceFolder}/main.cpp",
-                "${workspaceFolder}/1_models/User.cpp",
-                "${workspaceFolder}/1_models/Item.cpp",
-                "${workspaceFolder}/1_models/Interaction.cpp",
-                "${workspaceFolder}/2_data/CSVLoader.cpp",
-                "${workspaceFolder}/2_data/DatabaseManager.cpp",
-                "${workspaceFolder}/3_core/RatingMatrix.cpp",
-                "${workspaceFolder}/3_core/SimilarityMatrix.cpp",
-                "${workspaceFolder}/3_core/Recommender.cpp",
+                "${workspaceFolder}/models/User.cpp",
+                "${workspaceFolder}/models/Item.cpp",
+                "${workspaceFolder}/models/Interaction.cpp",
+                "${workspaceFolder}/data/CSVLoader.cpp",
+                "${workspaceFolder}/data/DatabaseManager.cpp",
+                "${workspaceFolder}/core/RatingMatrix.cpp",
+                "${workspaceFolder}/core/SimilarityMatrix.cpp",
+                "${workspaceFolder}/core/Recommender.cpp",
                 "-L${workspaceFolder}/third_party/mysql/lib",
                 "-llibmysql",
                 "-o", "${workspaceFolder}/recommendation.exe"
@@ -126,7 +126,7 @@ Hoặc chạy thủ công trên terminal (MinGW):
 ```bash
 g++ -std=c++17 -O2 -Wall ^
   -Ithird_party/mysql/include ^
-  main.cpp 1_models/*.cpp 2_data/*.cpp 3_core/*.cpp ^
+  main.cpp models/*.cpp data/*.cpp core/*.cpp ^
   -Lthird_party/mysql/lib -llibmysql ^
   -o recommendation.exe
 ```

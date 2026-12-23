@@ -13,18 +13,19 @@
 #include "include/crow.h"
 
 // Khai báo các class của dự án
-#include "1_models/Item.h"
-#include "2_data/MyDataStructures.h"
-#include "2_data/CSVLoader.h"
-#include "6_services/ItemManager.h"
-#include "6_services/InteractionManager.h"
-#include "6_services/UserManager.h"
-#include "2_data/DatabaseManager.h"
+#include "models/Item.h"
+#include "data/MyDataStructures.h"
+#include "data/CSVLoader.h"
+#include "services/ItemManager.h"
+#include "services/InteractionManager.h"
+#include "services/UserManager.h"
+#include "data/DatabaseManager.h"
+#include "data/db_config.h"
 
 // Khai báo Core Recommender
-#include "3_core/RatingMatrix.h"
-#include "3_core/SimilarityMatrix.h"
-#include "3_core/Recommender.h"
+#include "core/RatingMatrix.h"
+#include "core/SimilarityMatrix.h"
+#include "core/Recommender.h"
 
 struct cors_middleware {
     struct context {};
@@ -50,11 +51,11 @@ int main() {
     // ─────────────────────────────────────────────────────────────
     // 1. NẠP DỮ LIỆU
     // ─────────────────────────────────────────────────────────────
-    std::cout << "[1] Dang doc du lieu tu thu muc 4_dataset...\n";
+    std::cout << "[1] Dang doc du lieu tu thu muc dataset...\n";
     CSVLoader loader;
-    loader.loadUsers("4_dataset/users.csv");
-    loader.loadItems("4_dataset/items.csv");
-    loader.loadInteractions("4_dataset/interactions.csv");
+    loader.loadUsers("dataset/users.csv");
+    loader.loadItems("dataset/items.csv");
+    loader.loadInteractions("dataset/interactions.csv");
 
     const MyVector<User>& users = loader.getUsers();
     const MyVector<Item>& items = loader.getItems();
@@ -67,8 +68,8 @@ int main() {
     // ─────────────────────────────────────────────────────────────
     std::cout << "[1.5] Dang dong bo du lieu CSV vao MySQL...\n";
     DatabaseManager dbSetup;
-    // MẬT KHẨU XAMPP THƯỜNG LÀ RỖNG "", ĐỔI TÊN DB THÀNH CỦA M
-    if (dbSetup.connect("localhost", "root", "", "recommendation_db", 3306)) {
+    // Local settings live in data/db_config.h.
+    if (dbSetup.connect(DB_HOST, DB_USER, DB_PASS, DB_NAME, DB_PORT)) {
         dbSetup.createTables(); // Tự động tạo bảng nếu chưa có
         
         // Bơm toàn bộ sản phẩm vào DB
@@ -91,7 +92,7 @@ int main() {
     sm.build(rm);
     
     // Khởi tạo Engine chung
-    Recommender engine(rm, sm, loader.loadItems("4_dataset/items.csv")); 
+    Recommender engine(rm, sm, items);
 
     UserManager userMgr(users);
     ItemManager itemMgr(items);
@@ -122,7 +123,7 @@ int main() {
 
     CROW_ROUTE(app, "/products")([](){
     DatabaseManager dbManager; 
-    dbManager.connect("localhost", "root", "", "recommendation_db", 3306);
+    dbManager.connect(DB_HOST, DB_USER, DB_PASS, DB_NAME, DB_PORT);
     std::cout << "[LOG] Co nguoi dang goi API /products" << std::endl;
     
     std::vector<Item> items = dbManager.loadItems(); 
@@ -250,7 +251,7 @@ CROW_ROUTE(app, "/register").methods(crow::HTTPMethod::POST, crow::HTTPMethod::O
         std::string currentDate = ss.str();
 
         // 2. Mở file users.csv để ghi thêm (append)
-        std::ofstream file("4_dataset/users.csv", std::ios::app);
+        std::ofstream file("dataset/users.csv", std::ios::app);
         if (file.is_open()) {
             // SỬA LẠI DÒNG NÀY: Ghi đủ 5 cột (user_id, name, created_at, email, password)
             file << result.second << "," << name << "," << currentDate << "," << email << "," << password << "\n";
@@ -352,7 +353,7 @@ CROW_ROUTE(app, "/login").methods(crow::HTTPMethod::POST, crow::HTTPMethod::OPTI
         interactMgr.AddInteraction(user_id, item_id, "add_cart");
 
         // --- BƯỚC 3: Ghi đè toàn bộ mảng RAM xuống file CSV ---
-        loader.saveInteractions("4_dataset/interactions.csv", interactMgr.getInteractions());
+        loader.saveInteractions("dataset/interactions.csv", interactMgr.getInteractions());
         std::cout << "[+] Da luu hanh vi ADD_CART xuong file CSV!\n";
 
         res["status"] = "success";
@@ -422,7 +423,7 @@ if (body.has("user_id")) {
                 interactMgr.AddInteraction(user_id, itemId, "click");
                 
                 // 2. Ép lưu xuống ổ cứng
-                loader.saveInteractions("4_dataset/interactions.csv", interactMgr.getInteractions());
+                loader.saveInteractions("dataset/interactions.csv", interactMgr.getInteractions());
                 std::cout << "[+] Da luu tracking CLICK tu API /product xuong file CSV!\n";
             }
             // ==========================================================
@@ -538,7 +539,7 @@ CROW_ROUTE(app, "/track").methods(crow::HTTPMethod::POST, crow::HTTPMethod::OPTI
             interactMgr.AddInteraction(user_id, item_id, action);
             
             // --- BƯỚC 2: ÉP LƯU XUỐNG Ổ CỨNG NGAY LẬP TỨC ---
-            loader.saveInteractions("4_dataset/interactions.csv", interactMgr.getInteractions());
+            loader.saveInteractions("dataset/interactions.csv", interactMgr.getInteractions());
             std::cout << "[+] Da luu tracking hanh vi '" << action << "' xuong file CSV!\n";
 
             res["status"] = "success";
@@ -591,7 +592,7 @@ CROW_ROUTE(app, "/order/create").methods(crow::HTTPMethod::POST, crow::HTTPMetho
             }
 
             // 🔥 3. CHỐT HẠ: LƯU TỪ RAM XUỐNG Ổ CỨNG (FILE CSV)
-            loader.saveInteractions("4_dataset/interactions.csv", interactMgr.getInteractions());
+            loader.saveInteractions("dataset/interactions.csv", interactMgr.getInteractions());
             std::cout << "[+] Da luu toan bo lich su mua hang (PURCHASE) xuong file CSV!\n";
 
             // (Ghi chú: Cậu không cần uncomment cái hàm ClearCart đâu, 

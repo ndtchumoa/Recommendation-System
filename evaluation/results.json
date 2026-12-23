@@ -1,0 +1,62 @@
+{
+  "seed": 42,
+  "k": 10,
+  "data": {
+    "users": 9992,
+    "items": 500,
+    "rows": 100014,
+    "overwritten": 1002,
+    "unknown_rows": 163,
+    "active_users": 9987,
+    "pairs": 98849,
+    "sparsity": 0.9802143714971978,
+    "evaluated_users": 7549,
+    "train": 83621,
+    "validation": 7614,
+    "test": 7614
+  },
+  "results": [
+    {
+      "split": "test",
+      "model": "Item-based CF",
+      "precision": 0.00229169,
+      "recall": 0.02278447,
+      "ndcg": 0.01019057
+    },
+    {
+      "split": "test",
+      "model": "Most Popular",
+      "precision": 0.00230494,
+      "recall": 0.02271824,
+      "ndcg": 0.01094368
+    },
+    {
+      "split": "test",
+      "model": "User-based CF",
+      "precision": 0.00197377,
+      "recall": 0.01953901,
+      "ndcg": 0.00883968
+    },
+    {
+      "split": "validation",
+      "model": "Item-based CF",
+      "precision": 0.00207975,
+      "recall": 0.02073122,
+      "ndcg": 0.00951335
+    },
+    {
+      "split": "validation",
+      "model": "Most Popular",
+      "precision": 0.00221221,
+      "recall": 0.02198967,
+      "ndcg": 0.01003176
+    },
+    {
+      "split": "validation",
+      "model": "User-based CF",
+      "precision": 0.0018413,
+      "recall": 0.0183468,
+      "ndcg": 0.00775051
+    }
+  ]
+}

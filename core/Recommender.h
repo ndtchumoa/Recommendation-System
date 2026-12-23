@@ -1,9 +1,9 @@
 #pragma once
 #include <string>
-#include "../2_data/MyDataStructures.h"
+#include "../data/MyDataStructures.h"
 #include "RatingMatrix.h"
 #include "SimilarityMatrix.h"
-#include "../1_models/Item.h"
+#include "../models/Item.h"
 
 using RecommendResult = MyVector<MyPair<std::string, double>>;
 

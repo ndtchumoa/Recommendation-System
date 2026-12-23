@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="262" viewBox="0 0 900 262">
+<rect width="900" height="262" rx="14" fill="#112238"/>
+<g fill="#f1f5f9" font-family="Arial, sans-serif" font-size="17">
+<text x="26" y="38" font-size="22" font-weight="bold">NDCG@10 trên tập kiểm tra</text>
+<text x="874" y="38" text-anchor="end" fill="#adc3d9">7,549 người dùng</text>
+<text x="26" y="96">Most Popular</text>
+<rect x="192" y="79" width="544.00" height="21" rx="4" fill="#91baff"/>
+<text x="874" y="96" text-anchor="end">0.010944</text>
+<text x="26" y="151">Item-based CF</text>
+<rect x="192" y="134" width="506.56" height="21" rx="4" fill="#56dbbf"/>
+<text x="874" y="151" text-anchor="end">0.010191</text>
+<text x="26" y="206">User-based CF</text>
+<rect x="192" y="189" width="439.41" height="21" rx="4" fill="#91baff"/>
+<text x="874" y="206" text-anchor="end">0.008840</text>
+<text x="26" y="242" font-size="14" fill="#adc3d9">Dữ liệu mô phỏng · Điểm càng cao, sản phẩm đã mua càng gần đầu danh sách.</text>
+</g></svg>

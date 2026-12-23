@@ -2,7 +2,7 @@
 #define SIMILARITY_MATRIX_H
 
 #include <string>
-#include "../2_data/MyDataStructures.h"
+#include "../data/MyDataStructures.h"
 #include "RatingMatrix.h"
 
 class SimilarityMatrix {

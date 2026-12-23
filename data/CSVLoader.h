@@ -3,9 +3,9 @@
 
 #include <string>
 #include "MyDataStructures.h"
-#include "../1_models/User.h"
-#include "../1_models/Item.h"
-#include "../1_models/Interaction.h"
+#include "../models/User.h"
+#include "../models/Item.h"
+#include "../models/Interaction.h"
 
 class CSVLoader {
 private:

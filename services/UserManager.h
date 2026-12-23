@@ -2,8 +2,8 @@
 #define USER_MANAGER_H
 
 #include <string>
-#include "../2_data/MyDataStructures.h"
-#include "../1_models/User.h"
+#include "../data/MyDataStructures.h"
+#include "../models/User.h"
 
 /*
  * UserManager - Quản lý tài khoản người dùng

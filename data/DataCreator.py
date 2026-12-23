@@ -383,9 +383,9 @@ df_interactions = pd.DataFrame(
 # ==============================
 # XUẤT FILE CSV
 # ==============================
-df_users.to_csv("4_dataset/users.csv", index=False)
-df_items.to_csv("4_dataset/items.csv", index=False)
-df_interactions.to_csv("4_dataset/interactions.csv", index=False)
+df_users.to_csv("dataset/users.csv", index=False)
+df_items.to_csv("dataset/items.csv", index=False)
+df_interactions.to_csv("dataset/interactions.csv", index=False)
 
 print("Hoàn thành!")
 print(f"Users: {len(df_users):,}")
